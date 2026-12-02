@@ -463,7 +463,7 @@
           </div>
           <div class="form-group">
             <label for="inTahun">Tahun Anggaran</label>
-            <input type="text" id="inTahun" value="2026" oninput="renderAll()" />
+            <input type="text" id="inTahun" value="2027" oninput="renderAll()" />
           </div>
         </div>
         <div class="form-row">
@@ -482,21 +482,21 @@
         </div>
         <div class="form-group">
           <label for="inUraianKegiatan">Uraian Kegiatan (Judul Nominatif, Tanda Terima & Kwitansi)</label>
-          <textarea id="inUraianKegiatan" rows="3" oninput="renderAll()">DALAM RANGKA MELAKUKAN PENGAWASAN KEGIATAN PENCOCOKAN DAN PENELITIAN TERBATAS (COKTAS) PEMUTAHIRAN DATA PEMILIH BERKELANJUTAN TRIWULAN IV TAHUN 2026 DI TANJUNG PANDAN PADA TANGGAL 24 NOVEMBER 2026</textarea>
+          <textarea id="inUraianKegiatan" rows="3" placeholder="Ketik uraian kegiatan perjalanan dinas..." oninput="renderAll()"></textarea>
         </div>
         <div class="form-row">
           <div class="form-group">
             <label for="inNoST">Nomor Surat Tugas Default</label>
-            <input type="text" id="inNoST" value="53/PM.00.02/BB-05/11/2026" oninput="syncDefaultST()" />
+            <input type="text" id="inNoST" value="" placeholder="Ketik nomor Surat Tugas" oninput="syncDefaultST()" />
           </div>
           <div class="form-group">
             <label for="inTglKegiatan">Tanggal Pelaksanaan Default</label>
-            <input type="text" id="inTglKegiatan" value="24 NOVEMBER 2026" oninput="syncDefaultDate()" />
+            <input type="text" id="inTglKegiatan" value="" placeholder="Contoh: 15 JANUARI 2027" oninput="syncDefaultDate()" />
           </div>
         </div>
         <div class="form-group">
           <label for="inTempatTtd">Tempat & Tanggal Pengesahan (Tanda Tangan)</label>
-          <input type="text" id="inTempatTtd" value="Tanjungpandan, 24 November 2026" oninput="renderAll()" />
+          <input type="text" id="inTempatTtd" value="" placeholder="Contoh: Tanjungpandan, 15 Januari 2027" oninput="renderAll()" />
         </div>
       </div>
 
@@ -568,30 +568,17 @@
 
     let pelaksanaData = [
       {
-        nama: 'KASISNAWATI',
-        nip: '199505082024212041',
-        tujuan: 'Tanjungpandan',
-        tanggal: '24 NOVEMBER 2026',
-        noSt: '53/PM.00.02/BB-05/11/2026',
-        trQty: '1',
-        trSatuan: 'Tr',
-        trRate: '150000',
-        uhQty: '1',
-        uhSatuan: 'Hr',
-        uhRate: '160000'
-      },
-      {
-        nama: 'NETI',
+        nama: '',
         nip: '',
-        tujuan: 'Tanjungpandan',
-        tanggal: '24 NOVEMBER 2026',
-        noSt: '53/PM.00.02/BB-05/11/2026',
-        trQty: '1',
+        tujuan: '',
+        tanggal: '',
+        noSt: '',
+        trQty: '',
         trSatuan: 'Tr',
-        trRate: '150000',
-        uhQty: '1',
+        trRate: '',
+        uhQty: '',
         uhSatuan: 'Hr',
-        uhRate: '160000'
+        uhRate: ''
       }
     ];
 
@@ -764,6 +751,7 @@
     }
 
     function resetFormKosong() {
+      document.getElementById('inTahun').value = '2027';
       document.getElementById('inKodeKegiatan').value = '';
       document.getElementById('inKlasifikasi').value = '';
       document.getElementById('inUraianKegiatan').value = '';
