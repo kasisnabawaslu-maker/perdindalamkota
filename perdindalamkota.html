@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator Administrasi Perjalanan Dinas - Bawaslu Kabupaten Belitung</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg-app: #eef2f6;
+      --panel-bg: #ffffff;
+      --border: #cbd5e1;
+      --primary: #7f1d1d;
+      --primary-hover: #991b1b;
+      --accent: #1e3a8a;
+      --green: #166534;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%);
+      color: #ffffff;
+      padding: 14px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.16);
+    }
+
+    .app-header h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .app-header span {
+      font-size: 0.77rem;
+      opacity: 0.92;
+      display: block;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+    }
+
+    .btn-white { background: #ffffff; color: #7f1d1d; }
+    .btn-white:hover { background: #f8fafc; }
+    .btn-blue { background: #1d4ed8; color: #ffffff; }
+    .btn-blue:hover { background: #1e40af; }
+    .btn-green { background: #15803d; color: #ffffff; }
+    .btn-green:hover { background: #166534; }
+    .btn-amber { background: #b45309; color: #ffffff; }
+    .btn-amber:hover { background: #92400e; }
+    .btn-outline { background: #ffffff; color: var(--text-main); border: 1px solid var(--border); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; padding: 3px 8px; font-size: 0.72rem; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 470px 1fr;
+      gap: 18px;
+      padding: 18px;
+      max-width: 1760px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1220px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 15px;
+      height: fit-content;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    .card-box {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 11px;
+      margin-bottom: 13px;
+    }
+
+    .card-box h2 {
+      margin: 0 0 9px 0;
+      font-size: 0.82rem;
+      color: #7f1d1d;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 5px;
+    }
+
+    .form-group { margin-bottom: 8px; }
+    .form-group:last-child { margin-bottom: 0; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
+
+    label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-bottom: 3px;
+      color: #334155;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.81rem;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+
+    textarea { resize: vertical; line-height: 1.4; }
+
+    .sub-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 9px;
+      margin-bottom: 9px;
+    }
+
+    .sub-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: #7f1d1d;
+      margin-bottom: 6px;
+    }
+
+    .mini-label {
+      font-size: 0.69rem;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 2px;
+      display: block;
+    }
+
+    /* Tab & Preview Controls */
+    .preview-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-x: auto;
+    }
+
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      padding: 7px 13px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 600;
+      font-size: 0.81rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #7f1d1d;
+      color: #ffffff;
+      border-color: #7f1d1d;
+    }
+
+    .export-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preview-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      padding-bottom: 40px;
+    }
+
+    /* KERTAS HVS F4 (215mm x 330mm) */
+    .f4-landscape {
+      width: 330mm;
+      min-height: 215mm;
+      background: #ffffff;
+      padding: 12mm 14mm;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      color: #000000;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 9.5pt;
+    }
+
+    .f4-portrait {
+      width: 215mm;
+      min-height: 330mm;
+      background: #ffffff;
+      padding: 12mm 16mm;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      color: #000000;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 9.5pt;
+      line-height: 1.32;
+    }
+
+    .doc-center-title {
+      text-align: center;
+      font-weight: bold;
+      font-size: 10.5pt;
+      text-transform: uppercase;
+      line-height: 1.35;
+      margin-bottom: 8pt;
+    }
+
+    .meta-line {
+      font-size: 9.5pt;
+      margin-bottom: 6pt;
+    }
+
+    table.nom-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.8pt;
+      margin-bottom: 10pt;
+    }
+
+    table.nom-table th,
+    table.nom-table td {
+      border: 1px solid #000000;
+      padding: 4pt 4pt;
+      vertical-align: middle;
+    }
+
+    table.nom-table th {
+      text-align: center;
+      font-weight: bold;
+      background: #f8fafc;
+    }
+
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .text-left { text-align: left; }
+    .font-bold { font-weight: bold; }
+
+    table.sign-grid-f4 {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.5pt;
+      margin-top: 8pt;
+    }
+
+    table.sign-grid-f4 td {
+      width: 50%;
+      vertical-align: top;
+      text-align: center;
+    }
+
+    .sign-gap { height: 42pt; }
+
+    /* Kwitansi Rampung Styles */
+    .kw-header-instansi {
+      font-weight: bold;
+      font-size: 10pt;
+      line-height: 1.25;
+      margin-bottom: 4pt;
+    }
+
+    .kw-main-title {
+      text-align: center;
+      font-weight: bold;
+      font-size: 11pt;
+      text-decoration: underline;
+      margin: 4pt 0 8pt 0;
+    }
+
+    table.kw-meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.2pt;
+      margin-bottom: 4pt;
+    }
+
+    table.kw-meta-table td {
+      padding: 1.5pt 2pt;
+      vertical-align: top;
+    }
+
+    .kw-sub-banner {
+      text-align: center;
+      font-weight: bold;
+      font-size: 10pt;
+      border-top: 1.5px solid #000000;
+      border-bottom: 1.5px solid #000000;
+      padding: 3pt 0;
+      margin: 5pt 0;
+    }
+
+    .nominal-box {
+      display: inline-block;
+      border: 1px solid #000000;
+      padding: 2pt 10pt;
+      font-weight: bold;
+      background: #f8fafc;
+    }
+
+    table.kw-sign-3 {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: 9pt;
+      margin-top: 6pt;
+    }
+
+    table.kw-sign-3 td {
+      width: 33.33%;
+      text-align: center;
+      vertical-align: top;
+      padding: 2pt 4pt;
+    }
+
+    .kw-divider {
+      border: none;
+      border-top: 1.5px dashed #000000;
+      margin: 8pt 0;
+    }
+
+    table.rincian-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9pt;
+      margin: 5pt 0;
+    }
+
+    table.rincian-table th,
+    table.rincian-table td {
+      border: 1px solid #000000;
+      padding: 3pt 5pt;
+      vertical-align: middle;
+    }
+
+    table.rincian-table th {
+      text-align: center;
+      font-weight: bold;
+    }
+
+    table.rampung-box-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9pt;
+      margin-top: 4pt;
+    }
+
+    table.rampung-box-table td {
+      padding: 1.5pt 3pt;
+      vertical-align: top;
+    }
+
+    /* Print Rules for HVS F4 */
+    @media print {
+      body { background: #ffffff !important; }
+      .app-header, .panel, .tab-bar { display: none !important; }
+      .workspace { display: block !important; padding: 0 !important; margin: 0 !important; max-width: none !important; }
+      .preview-wrapper, .preview-stage { display: block !important; padding: 0 !important; gap: 0 !important; }
+      .f4-landscape, .f4-portrait {
+        width: 100% !important;
+        min-height: auto !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .page-break-after {
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+    }
+  </style>
+  <style id="dynamicPrintPageStyle">
+    @page { size: 330mm 215mm; margin: 10mm 12mm; }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div>
+      <h1>Generator Nominatif, Tanda Terima & Kwitansi Rampung (HVS F4)</h1>
+      <span>Input Manual Penuh (1 Sumber Data) • Ekspor Terpisah ke File Word (.doc) & PDF Ukuran F4 (215 × 330 mm)</span>
+    </div>
+    <div class="toolbar">
+      <button type="button" class="btn btn-white" onclick="resetFormKosong()">Kosongkan Semua Input</button>
+      <button type="button" class="btn btn-white" onclick="importFromExcelModal()">Impor dari Excel (.xlsx)</button>
+      <input type="file" id="inExcelFile" accept=".xlsx,.xls" style="display:none;" onchange="handleExcelImport(event)" />
+    </div>
+  </header>
+
+  <main class="workspace">
+
+    <!-- PANEL INPUT SATU SUMBER DATA -->
+    <aside class="panel">
+
+      <!-- 1. Data Umum Kegiatan & Anggaran -->
+      <div class="card-box">
+        <h2>1. Data Umum Kegiatan & Anggaran (Isi Manual)</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="inInstansi">Nama Instansi</label>
+            <input type="text" id="inInstansi" value="Badan Pengawas Pemilu Kabupaten Belitung" oninput="renderAll()" />
+          </div>
+          <div class="form-group">
+            <label for="inTahun">Tahun Anggaran</label>
+            <input type="text" id="inTahun" value="2026" oninput="renderAll()" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="inKodeKegiatan">Kode Kegiatan / MAK</label>
+            <input type="text" id="inKodeKegiatan" value="" placeholder="Ketik manual jika ada" oninput="renderAll()" />
+          </div>
+          <div class="form-group">
+            <label for="inKlasifikasi">Klasifikasi Anggaran</label>
+            <input type="text" id="inKlasifikasi" value="" placeholder="Ketik klasifikasi anggaran" oninput="renderAll()" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="inJenisPengeluaran">Jenis Pengeluaran (Pada Kwitansi)</label>
+          <input type="text" id="inJenisPengeluaran" value="Belanja Perjalanan Biasa Dalam Kota" oninput="renderAll()" />
+        </div>
+        <div class="form-group">
+          <label for="inUraianKegiatan">Uraian Kegiatan (Judul Nominatif, Tanda Terima & Kwitansi)</label>
+          <textarea id="inUraianKegiatan" rows="3" oninput="renderAll()">DALAM RANGKA MELAKUKAN PENGAWASAN KEGIATAN PENCOCOKAN DAN PENELITIAN TERBATAS (COKTAS) PEMUTAHIRAN DATA PEMILIH BERKELANJUTAN TRIWULAN IV TAHUN 2026 DI TANJUNG PANDAN PADA TANGGAL 24 NOVEMBER 2026</textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="inNoST">Nomor Surat Tugas Default</label>
+            <input type="text" id="inNoST" value="53/PM.00.02/BB-05/11/2026" oninput="syncDefaultST()" />
+          </div>
+          <div class="form-group">
+            <label for="inTglKegiatan">Tanggal Pelaksanaan Default</label>
+            <input type="text" id="inTglKegiatan" value="24 NOVEMBER 2026" oninput="syncDefaultDate()" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="inTempatTtd">Tempat & Tanggal Pengesahan (Tanda Tangan)</label>
+          <input type="text" id="inTempatTtd" value="Tanjungpandan, 24 November 2026" oninput="renderAll()" />
+        </div>
+      </div>
+
+      <!-- 2. Daftar Pelaksana & Rincian Biaya -->
+      <div class="card-box">
+        <h2>2. Daftar Pelaksana & Rincian Biaya (Ketik Manual)</h2>
+        <div id="pelaksanaContainer"></div>
+        <button type="button" class="btn btn-outline" style="font-size:0.76rem; padding:5px 10px;" onclick="addPelaksana()">+ Tambah Pelaksana</button>
+      </div>
+
+      <!-- 3. Pejabat Penandatangan (PPK & Bendahara) -->
+      <div class="card-box">
+        <h2>3. Pejabat Penandatangan (Ketik Manual)</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="inPpkNama">Nama Pejabat Pembuat Komitmen (PPK)</label>
+            <input type="text" id="inPpkNama" value="Zainal Muttaqin, S.Sos" oninput="renderAll()" />
+          </div>
+          <div class="form-group">
+            <label for="inPpkNip">NIP PPK</label>
+            <input type="text" id="inPpkNip" value="19730119 201001 1 004" oninput="renderAll()" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="inBppNama">Nama Bendahara Pengeluaran Pembantu</label>
+            <input type="text" id="inBppNama" value="Fitri Widiastuti, S.E." oninput="renderAll()" />
+          </div>
+          <div class="form-group">
+            <label for="inBppNip">NIP Bendahara</label>
+            <input type="text" id="inBppNip" value="19800301 200701 2 006" oninput="renderAll()" />
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- PANEL KANAN: PRATINJAU & TOMBOL GENERATE MASING-MASING FILE -->
+    <section class="preview-wrapper">
+
+      <div class="tab-bar">
+        <div class="tab-buttons">
+          <button type="button" class="tab-btn active" id="tabBtnNom" onclick="switchTab('nom')">1. Daftar Nominatif (F4 Landscape)</button>
+          <button type="button" class="tab-btn" id="tabBtnTt" onclick="switchTab('tt')">2. Daftar Tanda Terima (F4 Landscape)</button>
+          <button type="button" class="tab-btn" id="tabBtnKw" onclick="switchTab('kw')">3. Kwitansi & SPD Rampung (F4 Portrait)</button>
+        </div>
+
+        <div class="export-group">
+          <button type="button" class="btn btn-blue" onclick="downloadDocFile('nom')">Unduh File Nominatif (.doc)</button>
+          <button type="button" class="btn btn-green" onclick="downloadDocFile('tt')">Unduh File Tanda Terima (.doc)</button>
+          <button type="button" class="btn btn-amber" onclick="downloadDocFile('kw')">Unduh File Kwitansi Rampung (.doc)</button>
+          <button type="button" class="btn btn-outline" onclick="printCurrentTabPdf()">Cetak / PDF Tab Aktif (F4)</button>
+        </div>
+      </div>
+
+      <!-- STAGE PRATINJAU -->
+      <div class="preview-stage">
+        <div id="viewNom"></div>
+        <div id="viewTt" style="display:none;"></div>
+        <div id="viewKw" style="display:none;"></div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    let activeTab = 'nom';
+
+    let pelaksanaData = [
+      {
+        nama: 'KASISNAWATI',
+        nip: '199505082024212041',
+        tujuan: 'Tanjungpandan',
+        tanggal: '24 NOVEMBER 2026',
+        noSt: '53/PM.00.02/BB-05/11/2026',
+        trQty: '1',
+        trSatuan: 'Tr',
+        trRate: '150000',
+        uhQty: '1',
+        uhSatuan: 'Hr',
+        uhRate: '160000'
+      },
+      {
+        nama: 'NETI',
+        nip: '',
+        tujuan: 'Tanjungpandan',
+        tanggal: '24 NOVEMBER 2026',
+        noSt: '53/PM.00.02/BB-05/11/2026',
+        trQty: '1',
+        trSatuan: 'Tr',
+        trRate: '150000',
+        uhQty: '1',
+        uhSatuan: 'Hr',
+        uhRate: '160000'
+      }
+    ];
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function parseAngka(val) {
+      if (typeof val === 'number') return isFinite(val) ? val : 0;
+      const cleaned = String(val || '').replace(/[^0-9.,-]/g, '').replace(/\./g, '').replace(',', '.');
+      const num = parseFloat(cleaned);
+      return isFinite(num) ? num : 0;
+    }
+
+    function formatRupiah(num) {
+      const n = Math.round(parseAngka(num));
+      return n.toLocaleString('id-ID');
+    }
+
+    function terbilang(nilai) {
+      const angka = Math.floor(Math.abs(parseAngka(nilai)));
+      if (angka === 0) return 'Nol Rupiah';
+      const huruf = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas'];
+
+      function konversi(n) {
+        if (n < 12) return huruf[n];
+        if (n < 20) return konversi(n - 10) + ' Belas';
+        if (n < 100) return konversi(Math.floor(n / 10)) + ' Puluh' + (n % 10 !== 0 ? ' ' + konversi(n % 10) : '');
+        if (n < 200) return 'Seratus' + (n - 100 !== 0 ? ' ' + konversi(n - 100) : '');
+        if (n < 1000) return konversi(Math.floor(n / 100)) + ' Ratus' + (n % 100 !== 0 ? ' ' + konversi(n % 100) : '');
+        if (n < 2000) return 'Seribu' + (n - 1000 !== 0 ? ' ' + konversi(n - 1000) : '');
+        if (n < 1000000) return konversi(Math.floor(n / 1000)) + ' Ribu' + (n % 1000 !== 0 ? ' ' + konversi(n % 1000) : '');
+        if (n < 1000000000) return konversi(Math.floor(n / 1000000)) + ' Juta' + (n % 1000000 !== 0 ? ' ' + konversi(n % 1000000) : '');
+        return konversi(Math.floor(n / 1000000000)) + ' Miliar' + (n % 1000000000 !== 0 ? ' ' + konversi(n % 1000000000) : '');
+      }
+
+      return konversi(angka).replace(/\s+/g, ' ').trim() + ' Rupiah';
+    }
+
+    function hitungPelaksana(p) {
+      const trQty = parseAngka(p.trQty);
+      const trRate = parseAngka(p.trRate);
+      const uhQty = parseAngka(p.uhQty);
+      const uhRate = parseAngka(p.uhRate);
+      const subTr = trQty * trRate;
+      const subUh = uhQty * uhRate;
+      const total = subTr + subUh;
+      return { trQty, trRate, uhQty, uhRate, subTr, subUh, total };
+    }
+
+    function renderPelaksanaInputs() {
+      const container = document.getElementById('pelaksanaContainer');
+      container.innerHTML = pelaksanaData.map((p, idx) => {
+        const { total } = hitungPelaksana(p);
+        return `
+          <div class="sub-card">
+            <div class="sub-card-head">
+              <span id="pelaksanaHeader_${idx}">Pelaksana ${idx + 1} (Total: Rp ${formatRupiah(total)})</span>
+              ${pelaksanaData.length > 1 ? `<button type="button" class="btn btn-danger" onclick="removePelaksana(${idx})">Hapus</button>` : ''}
+            </div>
+            <div class="form-row" style="margin-bottom:5px;">
+              <div>
+                <span class="mini-label">Nama Lengkap</span>
+                <input type="text" value="${escapeHtml(p.nama)}" placeholder="Ketik nama" oninput="updatePelaksana(${idx}, 'nama', this.value)" />
+              </div>
+              <div>
+                <span class="mini-label">NIP (Opsional)</span>
+                <input type="text" value="${escapeHtml(p.nip)}" placeholder="Ketik NIP" oninput="updatePelaksana(${idx}, 'nip', this.value)" />
+              </div>
+            </div>
+            <div class="form-row-3" style="margin-bottom:5px;">
+              <div>
+                <span class="mini-label">Tujuan</span>
+                <input type="text" value="${escapeHtml(p.tujuan)}" placeholder="Ketik tujuan" oninput="updatePelaksana(${idx}, 'tujuan', this.value)" />
+              </div>
+              <div>
+                <span class="mini-label">Tanggal</span>
+                <input type="text" value="${escapeHtml(p.tanggal)}" placeholder="Ketik tanggal" oninput="updatePelaksana(${idx}, 'tanggal', this.value)" />
+              </div>
+              <div>
+                <span class="mini-label">Nomor Surat Tugas</span>
+                <input type="text" value="${escapeHtml(p.noSt)}" placeholder="Ketik nomor ST" oninput="updatePelaksana(${idx}, 'noSt', this.value)" />
+              </div>
+            </div>
+            <div class="form-row-3" style="margin-bottom:5px;">
+              <div>
+                <span class="mini-label">Jumlah Transport</span>
+                <input type="text" inputmode="numeric" value="${escapeHtml(p.trQty)}" placeholder="Contoh: 1" oninput="updatePelaksana(${idx}, 'trQty', this.value)" />
+              </div>
+              <div>
+                <span class="mini-label">Satuan (Tr/Kali)</span>
+                <input type="text" value="${escapeHtml(p.trSatuan)}" placeholder="Tr" oninput="updatePelaksana(${idx}, 'trSatuan', this.value)" />
+              </div>
+              <div>
+                <span class="mini-label">Nominal Transport (Rp)</span>
+                <input type="text" inputmode="numeric" value="${escapeHtml(p.trRate)}" placeholder="Ketik nominal" oninput="updatePelaksana(${idx}, 'trRate', this.value)" />
+              </div>
+            </div>
+            <div class="form-row-3">
+              <div>
+                <span class="mini-label">Jumlah Uang Harian</span>
+                <input type="text" inputmode="numeric" value="${escapeHtml(p.uhQty)}" placeholder="Contoh: 1" oninput="updatePelaksana(${idx}, 'uhQty', this.value)" />
+              </div>
+              <div>
+                <span class="mini-label">Satuan (Hr/OH)</span>
+                <input type="text" value="${escapeHtml(p.uhSatuan)}" placeholder="Hr" oninput="updatePelaksana(${idx}, 'uhSatuan', this.value)" />
+              </div>
+              <div>
+                <span class="mini-label">Nominal Uang Harian (Rp)</span>
+                <input type="text" inputmode="numeric" value="${escapeHtml(p.uhRate)}" placeholder="Ketik nominal" oninput="updatePelaksana(${idx}, 'uhRate', this.value)" />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addPelaksana() {
+      const defSt = document.getElementById('inNoST').value.trim();
+      const defTgl = document.getElementById('inTglKegiatan').value.trim();
+      pelaksanaData.push({
+        nama: '',
+        nip: '',
+        tujuan: '',
+        tanggal: defTgl || '',
+        noSt: defSt || '',
+        trQty: '',
+        trSatuan: 'Tr',
+        trRate: '',
+        uhQty: '',
+        uhSatuan: 'Hr',
+        uhRate: ''
+      });
+      renderPelaksanaInputs();
+      renderAll();
+    }
+
+    function removePelaksana(idx) {
+      pelaksanaData.splice(idx, 1);
+      renderPelaksanaInputs();
+      renderAll();
+    }
+
+    function updatePelaksana(idx, field, val) {
+      pelaksanaData[idx][field] = val;
+      const headEl = document.getElementById(`pelaksanaHeader_${idx}`);
+      if (headEl) {
+        const { total } = hitungPelaksana(pelaksanaData[idx]);
+        headEl.textContent = `Pelaksana ${idx + 1} (Total: Rp ${formatRupiah(total)})`;
+      }
+      renderAll();
+    }
+
+    function syncDefaultST() {
+      const val = document.getElementById('inNoST').value;
+      pelaksanaData.forEach(p => p.noSt = val);
+      renderPelaksanaInputs();
+      renderAll();
+    }
+
+    function syncDefaultDate() {
+      const val = document.getElementById('inTglKegiatan').value;
+      pelaksanaData.forEach(p => p.tanggal = val);
+      renderPelaksanaInputs();
+      renderAll();
+    }
+
+    function resetFormKosong() {
+      document.getElementById('inKodeKegiatan').value = '';
+      document.getElementById('inKlasifikasi').value = '';
+      document.getElementById('inUraianKegiatan').value = '';
+      document.getElementById('inNoST').value = '';
+      document.getElementById('inTglKegiatan').value = '';
+      document.getElementById('inTempatTtd').value = '';
+      pelaksanaData = [
+        {
+          nama: '',
+          nip: '',
+          tujuan: '',
+          tanggal: '',
+          noSt: '',
+          trQty: '',
+          trSatuan: 'Tr',
+          trRate: '',
+          uhQty: '',
+          uhSatuan: 'Hr',
+          uhRate: ''
+        }
+      ];
+      renderPelaksanaInputs();
+      renderAll();
+    }
+
+    function getFormState() {
+      return {
+        instansi: document.getElementById('inInstansi').value.trim(),
+        tahun: document.getElementById('inTahun').value.trim(),
+        kodeKegiatan: document.getElementById('inKodeKegiatan').value.trim(),
+        klasifikasi: document.getElementById('inKlasifikasi').value.trim(),
+        jenisPengeluaran: document.getElementById('inJenisPengeluaran').value.trim(),
+        uraianKegiatan: document.getElementById('inUraianKegiatan').value.trim(),
+        tempatTtd: document.getElementById('inTempatTtd').value.trim(),
+        ppkNama: document.getElementById('inPpkNama').value.trim(),
+        ppkNip: document.getElementById('inPpkNip').value.trim(),
+        bppNama: document.getElementById('inBppNama').value.trim(),
+        bppNip: document.getElementById('inBppNip').value.trim()
+      };
+    }
+
+    // 1. BUILD HTML DAFTAR NOMINATIF (F4 LANDSCAPE)
+    function buildNominatifHtml(state) {
+      let sumTr = 0;
+      let sumUh = 0;
+      let sumAll = 0;
+
+      const rowsHtml = pelaksanaData.map((p, idx) => {
+        const { trQty, trRate, uhQty, uhRate, subTr, subUh, total } = hitungPelaksana(p);
+        sumTr += subTr;
+        sumUh += subUh;
+        sumAll += total;
+
+        return `
+          <tr>
+            <td class="text-center">${idx + 1}</td>
+            <td>
+              <div class="font-bold">${escapeHtml(p.nama)}</div>
+              ${p.nip ? `<div style="font-size:8pt;">NIP. ${escapeHtml(p.nip)}</div>` : ''}
+            </td>
+            <td class="text-center">${escapeHtml(p.tujuan)}</td>
+            <td class="text-center">${escapeHtml(p.tanggal)}</td>
+            <td class="text-center">${escapeHtml(p.noSt)}</td>
+            <td class="text-center" style="width:24pt;">${trQty}</td>
+            <td class="text-center" style="width:16pt;">x</td>
+            <td class="text-center" style="width:24pt;">${escapeHtml(p.trSatuan)}</td>
+            <td class="text-right" style="width:65pt;">${formatRupiah(trRate)}</td>
+            <td class="text-right" style="width:72pt;">${formatRupiah(subTr)}</td>
+            <td class="text-center" style="width:24pt;">${uhQty}</td>
+            <td class="text-center" style="width:16pt;">x</td>
+            <td class="text-center" style="width:24pt;">${escapeHtml(p.uhSatuan)}</td>
+            <td class="text-right" style="width:65pt;">${formatRupiah(uhRate)}</td>
+            <td class="text-right" style="width:72pt;">${formatRupiah(subUh)}</td>
+            <td class="text-right font-bold" style="width:80pt;">${formatRupiah(total)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div class="f4-landscape">
+          <div class="doc-center-title">
+            <div>DAFTAR NOMINATIF PERJALANAN DINAS</div>
+            <div>${escapeHtml(state.uraianKegiatan)}</div>
+          </div>
+          <div class="meta-line">Klasifikasi Anggaran: ${escapeHtml(state.klasifikasi)}</div>
+          <table class="nom-table">
+            <thead>
+              <tr>
+                <th style="width:28pt;">NO</th>
+                <th style="width:155pt;">NAMA / NIP</th>
+                <th style="width:95pt;">TUJUAN</th>
+                <th style="width:105pt;">TANGGAL</th>
+                <th style="width:130pt;">NOMOR SURAT TUGAS</th>
+                <th colspan="5">UANG TRANSPORT</th>
+                <th colspan="5">UANG HARIAN</th>
+                <th style="width:80pt;">TOTAL</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+              <tr class="font-bold">
+                <td colspan="5" class="text-center">JUMLAH</td>
+                <td colspan="4"></td>
+                <td class="text-right">${formatRupiah(sumTr)}</td>
+                <td colspan="4"></td>
+                <td class="text-right">${formatRupiah(sumUh)}</td>
+                <td class="text-right">${formatRupiah(sumAll)}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <table class="sign-grid-f4">
+            <tr>
+              <td class="text-left" style="padding-left:20pt;">
+                <div>&nbsp;</div>
+                <div>${escapeHtml(state.instansi)}</div>
+                <div>Pejabat Pembuat Komitmen</div>
+                <div class="sign-gap"></div>
+                <div class="font-bold">${escapeHtml(state.ppkNama.toUpperCase())}</div>
+                <div>NIP. ${escapeHtml(state.ppkNip)}</div>
+              </td>
+              <td class="text-left" style="padding-left:140pt;">
+                <div>${escapeHtml(state.tempatTtd)}</div>
+                <div>&nbsp;</div>
+                <div>Bendahara Pengeluaran Pembantu</div>
+                <div class="sign-gap"></div>
+                <div class="font-bold">${escapeHtml(state.bppNama.toUpperCase())}</div>
+                <div>NIP. ${escapeHtml(state.bppNip)}</div>
+              </td>
+            </tr>
+          </table>
+        </div>
+      `;
+    }
+
+    // 2. BUILD HTML DAFTAR TANDA TERIMA (F4 LANDSCAPE)
+    function buildTandaTerimaHtml(state) {
+      let sumTr = 0;
+      let sumUh = 0;
+      let sumAll = 0;
+
+      const rowsHtml = pelaksanaData.map((p, idx) => {
+        const { trQty, trRate, uhQty, uhRate, subTr, subUh, total } = hitungPelaksana(p);
+        sumTr += subTr;
+        sumUh += subUh;
+        sumAll += total;
+
+        const signCell = idx % 2 === 0
+          ? `<td class="text-left" style="width:65pt; border-right:none;">${idx + 1}. ................</td><td style="width:65pt; border-left:none;"></td>`
+          : `<td style="width:65pt; border-right:none;"></td><td class="text-left" style="width:65pt; border-left:none;">${idx + 1}. ................</td>`;
+
+        return `
+          <tr style="height:30pt;">
+            <td class="text-center">${idx + 1}</td>
+            <td>
+              <div class="font-bold">${escapeHtml(p.nama)}</div>
+              ${p.nip ? `<div style="font-size:8pt;">NIP. ${escapeHtml(p.nip)}</div>` : ''}
+            </td>
+            <td class="text-center">${escapeHtml(p.tujuan)}</td>
+            <td class="text-center">${escapeHtml(p.tanggal)}</td>
+            <td class="text-center">${escapeHtml(p.noSt)}</td>
+            <td class="text-center" style="width:22pt;">${trQty}</td>
+            <td class="text-center" style="width:14pt;">x</td>
+            <td class="text-center" style="width:22pt;">${escapeHtml(p.trSatuan)}</td>
+            <td class="text-right" style="width:60pt;">${formatRupiah(trRate)}</td>
+            <td class="text-right" style="width:66pt;">${formatRupiah(subTr)}</td>
+            <td class="text-center" style="width:22pt;">${uhQty}</td>
+            <td class="text-center" style="width:14pt;">x</td>
+            <td class="text-center" style="width:22pt;">${escapeHtml(p.uhSatuan)}</td>
+            <td class="text-right" style="width:60pt;">${formatRupiah(uhRate)}</td>
+            <td class="text-right" style="width:66pt;">${formatRupiah(subUh)}</td>
+            <td class="text-right font-bold" style="width:74pt;">${formatRupiah(total)}</td>
+            ${signCell}
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div class="f4-landscape">
+          <div class="doc-center-title">
+            <div>DAFTAR TANDA TERIMA PERJALANAN DINAS</div>
+            <div>${escapeHtml(state.uraianKegiatan)}</div>
+          </div>
+          <div class="meta-line">Klasifikasi Anggaran: ${escapeHtml(state.klasifikasi)}</div>
+          <table class="nom-table">
+            <thead>
+              <tr>
+                <th style="width:26pt;">NO</th>
+                <th style="width:145pt;">NAMA / NIP</th>
+                <th style="width:85pt;">TUJUAN</th>
+                <th style="width:95pt;">TANGGAL</th>
+                <th style="width:120pt;">NOMOR SURAT TUGAS</th>
+                <th colspan="5">UANG TRANSPORT</th>
+                <th colspan="5">UANG HARIAN</th>
+                <th style="width:74pt;">TOTAL</th>
+                <th colspan="2" style="width:130pt;">DITERIMA</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+              <tr class="font-bold">
+                <td colspan="5" class="text-center">JUMLAH</td>
+                <td colspan="4"></td>
+                <td class="text-right">${formatRupiah(sumTr)}</td>
+                <td colspan="4"></td>
+                <td class="text-right">${formatRupiah(sumUh)}</td>
+                <td class="text-right">${formatRupiah(sumAll)}</td>
+                <td colspan="2"></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <table class="sign-grid-f4">
+            <tr>
+              <td class="text-left" style="padding-left:20pt;">
+                <div>&nbsp;</div>
+                <div>${escapeHtml(state.instansi)}</div>
+                <div>Pejabat Pembuat Komitmen</div>
+                <div class="sign-gap"></div>
+                <div class="font-bold">${escapeHtml(state.ppkNama.toUpperCase())}</div>
+                <div>NIP. ${escapeHtml(state.ppkNip)}</div>
+              </td>
+              <td class="text-left" style="padding-left:140pt;">
+                <div>${escapeHtml(state.tempatTtd)}</div>
+                <div>&nbsp;</div>
+                <div>Bendahara Pengeluaran Pembantu</div>
+                <div class="sign-gap"></div>
+                <div class="font-bold">${escapeHtml(state.bppNama.toUpperCase())}</div>
+                <div>NIP. ${escapeHtml(state.bppNip)}</div>
+              </td>
+            </tr>
+          </table>
+        </div>
+      `;
+    }
+
+    // 3. BUILD HTML KWITANSI & PERHITUNGAN SPD RAMPUNG PER PELAKSANA (F4 PORTRAIT)
+    function buildKwitansiRampungHtml(state) {
+      return pelaksanaData.map((p, idx) => {
+        const { trQty, trRate, uhQty, uhRate, subTr, subUh, total } = hitungPelaksana(p);
+        const terbilangStr = terbilang(total);
+        const untukPembayaran = state.uraianKegiatan.replace(/^DALAM\s+RANGKA\s+/i, 'DINAS DALAM RANGKA ');
+        const pageBreakClass = idx < pelaksanaData.length - 1 ? 'page-break-after' : '';
+
+        return `
+          <div class="f4-portrait ${pageBreakClass}">
+            <div class="kw-header-instansi">
+              <div>BADAN PENGAWAS PEMILIHAN UMUM</div>
+              <div>KABUPATEN BELITUNG</div>
+            </div>
+
+            <div class="kw-main-title">KWITANSI</div>
+
+            <table class="kw-meta-table">
+              <tr>
+                <td style="width:120pt;">Tahun Anggaran</td>
+                <td style="width:10pt;">:</td>
+                <td>${escapeHtml(state.tahun)}</td>
+              </tr>
+              <tr>
+                <td>Kode Kegiatan</td>
+                <td>:</td>
+                <td>${escapeHtml(state.kodeKegiatan)}</td>
+              </tr>
+              <tr>
+                <td>Jenis Pengeluaran</td>
+                <td>:</td>
+                <td>${escapeHtml(state.jenisPengeluaran)}</td>
+              </tr>
+            </table>
+
+            <div class="kw-sub-banner">KUITANSI / BUKTI PEMBAYARAN</div>
+
+            <table class="kw-meta-table">
+              <tr>
+                <td style="width:120pt;">Terima Dari</td>
+                <td style="width:10pt;">:</td>
+                <td>${escapeHtml(state.instansi)}</td>
+              </tr>
+              <tr>
+                <td style="padding-top:4pt;">Uang Sejumlah</td>
+                <td style="padding-top:4pt;">:</td>
+                <td style="padding-top:3pt;">
+                  <span class="nominal-box">Rp ${formatRupiah(total)},00</span>
+                  <span style="margin-left:8pt; font-style:italic; font-weight:bold;">(${escapeHtml(terbilangStr)})</span>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding-top:4pt;">Untuk Pembayaran</td>
+                <td style="padding-top:4pt;">:</td>
+                <td style="padding-top:4pt; text-align:justify;">${escapeHtml(untukPembayaran)}</td>
+              </tr>
+            </table>
+
+            <div style="text-align:right; margin-top:6pt; padding-right:18pt;">
+              ${escapeHtml(state.tempatTtd)}
+            </div>
+
+            <table class="kw-sign-3">
+              <tr>
+                <td>
+                  <div>Menyetujui,</div>
+                  <div>Pejabat Pembuat Komitmen</div>
+                  <div style="height:40pt;"></div>
+                  <div class="font-bold" style="text-decoration:underline;">${escapeHtml(state.ppkNama)}</div>
+                  <div>NIP. ${escapeHtml(state.ppkNip)}</div>
+                </td>
+                <td>
+                  <div>Yang membayarkan,</div>
+                  <div>Bendahara Pengeluaran Pembantu</div>
+                  <div style="height:40pt;"></div>
+                  <div class="font-bold" style="text-decoration:underline;">${escapeHtml(state.bppNama)}</div>
+                  <div>NIP. ${escapeHtml(state.bppNip)}</div>
+                </td>
+                <td>
+                  <div>&nbsp;</div>
+                  <div>Yang Menerima,</div>
+                  <div style="height:40pt;"></div>
+                  <div class="font-bold" style="text-decoration:underline;">${escapeHtml(p.nama)}</div>
+                  <div>${p.nip ? 'NIP. ' + escapeHtml(p.nip) : '&nbsp;'}</div>
+                </td>
+              </tr>
+            </table>
+
+            <hr class="kw-divider" />
+
+            <div style="text-align:center; font-weight:bold; font-size:10pt; margin-bottom:4pt;">
+              PERINCIAN BIAYA PERJALANAN DINAS
+            </div>
+
+            <table class="kw-meta-table">
+              <tr>
+                <td style="width:120pt;">Lampiran SPD Nomor</td>
+                <td style="width:10pt;">:</td>
+                <td>${escapeHtml(p.noSt)}</td>
+                <td style="width:55pt;">Tanggal</td>
+                <td style="width:10pt;">:</td>
+                <td>${escapeHtml(p.tanggal)}</td>
+              </tr>
+            </table>
+
+            <table class="rincian-table">
+              <thead>
+                <tr>
+                  <th style="width:28pt;">No</th>
+                  <th>Perincian Biaya</th>
+                  <th style="width:110pt;">Jumlah</th>
+                  <th style="width:150pt;">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="text-center" style="vertical-align:top;">1</td>
+                  <td>
+                    <div>Uang Harian</div>
+                    <div style="padding-left:10pt;">${uhQty} ${escapeHtml(p.uhSatuan)} &nbsp;x&nbsp; Rp ${formatRupiah(uhRate)}</div>
+                  </td>
+                  <td class="text-right" style="vertical-align:bottom;">Rp ${formatRupiah(subUh)}</td>
+                  <td style="vertical-align:top;">Tanggal : ${escapeHtml(p.tanggal)}</td>
+                </tr>
+                <tr>
+                  <td class="text-center" style="vertical-align:top;">2</td>
+                  <td>
+                    <div>Transport</div>
+                    <div style="padding-left:10pt;">${trQty} ${escapeHtml(p.trSatuan)} &nbsp;x&nbsp; Rp ${formatRupiah(trRate)}</div>
+                  </td>
+                  <td class="text-right" style="vertical-align:bottom;">Rp ${formatRupiah(subTr)}</td>
+                  <td style="vertical-align:top;">Tujuan : ${escapeHtml(p.tujuan)}</td>
+                </tr>
+                <tr class="font-bold">
+                  <td></td>
+                  <td class="text-center">JUMLAH</td>
+                  <td class="text-right">Rp ${formatRupiah(total)}</td>
+                  <td style="font-style:italic; font-weight:normal; font-size:8.5pt;">${escapeHtml(terbilangStr)}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <table style="width:100%; border-collapse:collapse; font-size:9pt; margin-top:4pt;">
+              <tr>
+                <td style="width:50%; vertical-align:top; padding-right:10pt;">
+                  <div>Telah dibayar uang sejumlah</div>
+                  <div class="font-bold">Rp ${formatRupiah(total)},00</div>
+                  <div style="font-style:italic; font-size:8.5pt;">(${escapeHtml(terbilangStr)})</div>
+                  <div style="margin-top:6pt; text-align:center;">
+                    <div>Bendahara Pengeluaran Pembantu,</div>
+                    <div style="height:36pt;"></div>
+                    <div class="font-bold" style="text-decoration:underline;">${escapeHtml(state.bppNama)}</div>
+                    <div>NIP. ${escapeHtml(state.bppNip)}</div>
+                  </div>
+                </td>
+                <td style="width:50%; vertical-align:top; padding-left:10pt;">
+                  <div>${escapeHtml(state.tempatTtd)}</div>
+                  <div>Telah diterima uang sebesar <strong>Rp ${formatRupiah(total)},00</strong></div>
+                  <div style="font-style:italic; font-size:8.5pt;">(${escapeHtml(terbilangStr)})</div>
+                  <div style="margin-top:6pt; text-align:center;">
+                    <div>Yang Menerima,</div>
+                    <div style="height:36pt;"></div>
+                    <div class="font-bold" style="text-decoration:underline;">${escapeHtml(p.nama)}</div>
+                    <div>${p.nip ? 'NIP. ' + escapeHtml(p.nip) : '&nbsp;'}</div>
+                  </div>
+                </td>
+              </tr>
+            </table>
+
+            <hr class="kw-divider" />
+
+            <div style="text-align:center; font-weight:bold; font-size:10pt; margin-bottom:4pt;">
+              PERHITUNGAN SPD RAMPUNG
+            </div>
+
+            <table class="rampung-box-table">
+              <tr>
+                <td style="width:155pt;">Ditetapkan sejumlah</td>
+                <td style="width:10pt;">:</td>
+                <td class="font-bold">Rp ${formatRupiah(total)},00</td>
+              </tr>
+              <tr>
+                <td>Yang telah dibayar semula</td>
+                <td>:</td>
+                <td class="font-bold">Rp ${formatRupiah(total)},00</td>
+              </tr>
+              <tr>
+                <td>Sisa Kurang / Lebih</td>
+                <td>:</td>
+                <td class="font-bold">Rp 0,00</td>
+              </tr>
+            </table>
+
+            <table style="width:100%; border-collapse:collapse; font-size:9pt; margin-top:4pt;">
+              <tr>
+                <td style="width:55%;"></td>
+                <td style="width:45%; text-align:center;">
+                  <div>Pejabat Pembuat Komitmen</div>
+                  <div style="height:38pt;"></div>
+                  <div class="font-bold" style="text-decoration:underline;">${escapeHtml(state.ppkNama)}</div>
+                  <div>NIP. ${escapeHtml(state.ppkNip)}</div>
+                </td>
+              </tr>
+            </table>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      const state = getFormState();
+      document.getElementById('viewNom').innerHTML = buildNominatifHtml(state);
+      document.getElementById('viewTt').innerHTML = buildTandaTerimaHtml(state);
+      document.getElementById('viewKw').innerHTML = buildKwitansiRampungHtml(state);
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.getElementById('tabBtnNom').classList.toggle('active', tab === 'nom');
+      document.getElementById('tabBtnTt').classList.toggle('active', tab === 'tt');
+      document.getElementById('tabBtnKw').classList.toggle('active', tab === 'kw');
+
+      document.getElementById('viewNom').style.display = tab === 'nom' ? 'block' : 'none';
+      document.getElementById('viewTt').style.display = tab === 'tt' ? 'block' : 'none';
+      document.getElementById('viewKw').style.display = tab === 'kw' ? 'block' : 'none';
+
+      const pageStyle = document.getElementById('dynamicPrintPageStyle');
+      if (tab === 'kw') {
+        pageStyle.textContent = '@page { size: 215mm 330mm; margin: 10mm 14mm; }';
+      } else {
+        pageStyle.textContent = '@page { size: 330mm 215mm; margin: 10mm 12mm; }';
+      }
+    }
+
+    function printCurrentTabPdf() {
+      const prevTitle = document.title;
+      document.title = '';
+      window.print();
+      setTimeout(() => { document.title = prevTitle; }, 300);
+    }
+
+    function downloadDocFile(docType) {
+      const state = getFormState();
+      let innerHtml = '';
+      let isLandscape = true;
+      let filename = 'Dokumen_F4.doc';
+
+      if (docType === 'nom') {
+        innerHtml = buildNominatifHtml(state);
+        isLandscape = true;
+        filename = 'Daftar_Nominatif_F4.doc';
+      } else if (docType === 'tt') {
+        innerHtml = buildTandaTerimaHtml(state);
+        isLandscape = true;
+        filename = 'Daftar_Tanda_Terima_F4.doc';
+      } else {
+        innerHtml = buildKwitansiRampungHtml(state);
+        isLandscape = false;
+        filename = 'Kwitansi_SPD_Rampung_F4.doc';
+      }
+
+      const pageSizeCss = isLandscape ? '330mm 215mm' : '215mm 330mm';
+      const pageOrientCss = isLandscape ? 'landscape' : 'portrait';
+      const marginCss = isLandscape ? '10mm 12mm 10mm 12mm' : '10mm 15mm 10mm 15mm';
+
+      const wordHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:w="urn:schemas-microsoft-com:office:word"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="utf-8" />
+          <style>
+            @page F4Section {
+              size: ${pageSizeCss};
+              mso-page-orientation: ${pageOrientCss};
+              margin: ${marginCss};
+              mso-header-margin: 0mm;
+              mso-footer-margin: 0mm;
+            }
+            div.F4Section { page: F4Section; }
+            body {
+              font-family: Arial, sans-serif;
+              font-size: 9.5pt;
+              color: #000000;
+            }
+            .doc-center-title {
+              text-align: center;
+              font-weight: bold;
+              font-size: 10.5pt;
+              text-transform: uppercase;
+              margin-bottom: 8pt;
+            }
+            .meta-line { font-size: 9.5pt; margin-bottom: 6pt; }
+            table.nom-table {
+              width: 100%;
+              border-collapse: collapse;
+              font-size: 8.8pt;
+              margin-bottom: 10pt;
+            }
+            table.nom-table th, table.nom-table td {
+              border: 1px solid #000000;
+              padding: 4pt;
+              vertical-align: middle;
+            }
+            table.nom-table th { text-align: center; font-weight: bold; }
+            .text-center { text-align: center; }
+            .text-right { text-align: right; }
+            .text-left { text-align: left; }
+            .font-bold { font-weight: bold; }
+            table.sign-grid-f4 { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin-top: 8pt; }
+            table.sign-grid-f4 td { width: 50%; vertical-align: top; }
+            .sign-gap { height: 42pt; }
+            .kw-header-instansi { font-weight: bold; font-size: 10pt; margin-bottom: 4pt; }
+            .kw-main-title { text-align: center; font-weight: bold; font-size: 11pt; text-decoration: underline; margin: 4pt 0 8pt 0; }
+            table.kw-meta-table { width: 100%; border-collapse: collapse; font-size: 9.2pt; margin-bottom: 4pt; }
+            table.kw-meta-table td { padding: 1.5pt 2pt; vertical-align: top; }
+            .kw-sub-banner {
+              text-align: center;
+              font-weight: bold;
+              font-size: 10pt;
+              border-top: 1.5px solid #000000;
+              border-bottom: 1.5px solid #000000;
+              padding: 3pt 0;
+              margin: 5pt 0;
+            }
+            .nominal-box { border: 1px solid #000000; padding: 2pt 8pt; font-weight: bold; }
+            table.kw-sign-3 { width: 100%; border-collapse: collapse; font-size: 9pt; margin-top: 6pt; }
+            table.kw-sign-3 td { width: 33.33%; text-align: center; vertical-align: top; }
+            .kw-divider { border: none; border-top: 1px dashed #000000; margin: 8pt 0; }
+            table.rincian-table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 5pt 0; }
+            table.rincian-table th, table.rincian-table td { border: 1px solid #000000; padding: 3pt 5pt; }
+            table.rampung-box-table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+            .page-break-after { page-break-after: always; mso-break-after: page; }
+          </style>
+        </head>
+        <body>
+          <div class="F4Section">
+            ${innerHtml}
+          </div>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function importFromExcelModal() {
+      document.getElementById('inExcelFile').click();
+    }
+
+    async function handleExcelImport(event) {
+      const file = event.target.files[0];
+      if (!file || !window.XLSX) return;
+      try {
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: 'array' });
+        const nomSheetName = wb.SheetNames.find(n => /nom|tt/i.test(n)) || wb.SheetNames[0];
+        const ws = wb.Sheets[nomSheetName];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+
+        if (rows[1] && rows[1][0]) {
+          document.getElementById('inUraianKegiatan').value = String(rows[1][0]).trim();
+        }
+
+        const importedPeople = [];
+        for (let r = 8; r < rows.length; r++) {
+          const row = rows[r];
+          if (!row) continue;
+          const noVal = Number(row[0]);
+          const namaVal = String(row[1] || '').trim();
+          if (noVal > 0 && namaVal) {
+            importedPeople.push({
+              nama: namaVal,
+              nip: '',
+              tujuan: String(row[2] || '').trim(),
+              tanggal: String(row[3] || '').trim(),
+              noSt: String(row[4] || '').trim(),
+              trQty: String(row[5] ?? '1'),
+              trSatuan: String(row[7] || 'Tr').trim(),
+              trRate: String(row[8] ?? '0'),
+              uhQty: String(row[10] ?? '1'),
+              uhSatuan: String(row[12] || 'Hr').trim(),
+              uhRate: String(row[13] ?? '0')
+            });
+          }
+        }
+
+        if (importedPeople.length > 0) {
+          pelaksanaData = importedPeople;
+          renderPelaksanaInputs();
+          renderAll();
+          alert(`Berhasil mengimpor ${importedPeople.length} data pelaksana dari file Excel.`);
+        }
+      } catch (err) {
+        alert('Gagal membaca file Excel. Pastikan format sesuai contoh NOM/TT.');
+      }
+      event.target.value = '';
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPelaksanaInputs();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
